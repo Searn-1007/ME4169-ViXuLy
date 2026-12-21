@@ -1,0 +1,124 @@
+(footprint "SW_ONOFF"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 18.277114 -3.737102 180)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "02c923f6-855f-42e1-848c-65ac3a6026f6")
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Value" "SW_ONOFF"
+		(at -2.828472 -14.138402 180)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "802139d1-cfc4-496a-b43b-6f3d953b1785")
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "70800ff6-0f35-41e5-9bd3-96635853e853")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "54fdd296-01a8-4cc4-b781-d6f319f5c733")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "Sheet2")
+	(sheetfile "Sheet2.kicad_sch")
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start 4.826 -15.494)
+		(end 4.826 -5.334)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "4e78d508-b9c3-4c9e-b4c3-9bf2045d82c7")
+	)
+	(fp_line
+		(start 19.558 -15.494)
+		(end 4.826 -15.494)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "00da1931-9db6-47bc-bc7e-b81270bf43e1")
+	)
+	(fp_line
+		(start 19.558 -15.494)
+		(end 19.558 -5.334)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "50ece686-676c-46ca-aa26-9dd524f4f439")
+	)
+	(fp_line
+		(start 19.558 -5.334)
+		(end 4.826 -5.334)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "52cff0d3-cce7-4b6b-8ba3-05915376f4ea")
+	)
+	(pad "1" thru_hole oval
+		(at 7.112 -10.16)
+		(size 2.5 6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "e86f54b7-225e-4dcf-a40a-f0af31b4d440")
+	)
+	(pad "2" thru_hole oval
+		(at 12.192 -10.16)
+		(size 2.5 6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "64fb24fc-96d3-4514-83af-eb41c58cbba4")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/ME4169.3dshapes/SW_ONOFF.step"
+		(offset
+			(xyz 12.192 10.434 9.652)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -0 -0 90)
+		)
+	)
+)

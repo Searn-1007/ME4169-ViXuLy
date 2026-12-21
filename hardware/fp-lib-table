@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ME4169")(type "KiCad")(uri "${KIPRJMOD}/ME4169.pretty")(options "")(descr "Footprint lay tu mach goc"))
+)

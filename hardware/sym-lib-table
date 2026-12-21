@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "ME4169")(type "KiCad")(uri "${KIPRJMOD}/ME4169.kicad_sym")(options "")(descr "Thu vien rieng do an ME4169"))
+)

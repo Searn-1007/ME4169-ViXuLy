@@ -1,0 +1,27 @@
+(version 1)
+# Rev 3.3: kiem tra do rong toi thieu duong nguon / motor (1 oz Cu).
+# +5V: 0.4 mm chi cho stub chan TQFP va day sense FB (khong mang dong tai); truc chinh 0.6-1.2 mm
+(rule "power_12V_width"
+  (condition "A.NetClass == 'POWER_12V'")
+  (constraint track_width (min 1.0mm)))
+(rule "motor_width"
+  (condition "A.NetClass == 'MOTOR'")
+  (constraint track_width (min 1.0mm)))
+(rule "supply_5V_width"
+  (condition "A.NetName == '+5V'")
+  (constraint track_width (min 0.4mm)))
+# Rev 4.0: TB6612FNG (U2, SSOP-24 0.65 mm pitch). Pin-to-pin gap of the footprint is 0.25 mm, so the
+# 0.3 mm MOTOR/POWER net-class clearance cannot be met between adjacent pins; inside the U2 courtyard
+# the clearance is 0.2 mm (still above the 0.15 mm fab minimum) and the short pin stubs may
+# be narrower than the class minimum (>= 0.25 mm, the 0.4 mm pad width limits them).
+(rule "TB6612_fine_pitch_clearance"
+  (condition "A.intersectsCourtyard('U2') && B.intersectsCourtyard('U2')")
+  (constraint clearance (min 0.2)))
+(rule "TB6612_pin_stubs"
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('U2')")
+  (constraint track_width (min 0.25)))
+# Rev 4.0: JP1 is a 3-pad solder jumper with 1.0 mm pads 0.3 mm apart; the VMOTOR exit from the middle
+# pad is 0.8 mm wide over its first 2 mm (then 1.2 mm).
+(rule "JP1_pads"
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('JP1')")
+  (constraint track_width (min 0.8)))

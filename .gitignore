@@ -1,0 +1,10 @@
+firmware/Code/build/
+__pycache__/
+fig/
+log_*.csv
+*.lck
+fp-info-cache
+hardware/*-backups/
+hardware/.history/
+*.workspace
+Project Backups/

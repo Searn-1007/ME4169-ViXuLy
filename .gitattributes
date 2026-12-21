@@ -1,0 +1,8 @@
+* text=auto
+Makefile text eol=lf
+*.hex binary
+*.elf binary
+*.pdsprj binary
+*.step binary
+*.xlsx binary
+*.zip binary
