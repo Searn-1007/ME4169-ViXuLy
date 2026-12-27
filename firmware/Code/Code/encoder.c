@@ -5,6 +5,7 @@
  */
 #include "config.h"
 #include <avr/io.h>
+#include "mcu_compat.h"
 #include <avr/interrupt.h>
 #include <util/atomic.h>
 #include "pins.h"
@@ -64,13 +65,13 @@ void Encoder_Init(void)
 	ENC_PORT |=  (1 << ENC_A_BIT) | (1 << ENC_B_BIT);     /* tro keo len */
 	enc_prev = read_ab();
 
-	MCUCR |= (1 << ISC00) | (1 << ISC10);  /* ngat moi suon */
-	GICR  |= (1 << INT0) | (1 << INT1);
+	EXT_INT_SENSE_REG |= (1 << ISC00) | (1 << ISC10);  /* ngat moi suon */
+	EXT_INT_MASK_REG  |= (1 << INT0) | (1 << INT1);
 
 	/* Timer2 CTC: 16MHz / 1024 / 156 = 100 Hz */
-	TCCR2 = (1 << WGM21) | (1 << CS22) | (1 << CS21) | (1 << CS20); /* CTC, chia 1024 */
+	TIMER2_CTC_DIV1024(); /* CTC, chia 1024 */
 	OCR2  = 155;
-	TIMSK |= (1 << OCIE2);
+	TIMSK_T2 |= (1 << OCIE2);
 }
 
 int16_t Encoder_GetRPM(void)

@@ -34,7 +34,11 @@
 
 /* He so PID mac dinh, dang x1000 (500 = 0.5). Chinh bang lenh UART: KP/KI/KD */
 #define PID_KP       500
+#ifdef HARDWARE_N20
+#define PID_KI       8000    /* do tren mach that 27/12/2026: 20..200 RPM, khong tai */
+#else
 #define PID_KI       3000
+#endif
 #define PID_KD       0
 
 /* Bao ve encoder (vong kin): |duty| >= ENC_FAULT_DUTY ma rpm theo chieu dat < ENC_FAULT_RPM
@@ -50,6 +54,16 @@
 #define TWI_FREQ        100000UL
 /* So byte LCD toi da gui moi nhip 10 ms (moi byte ~0,6 ms I2C) -> LCD chiem <= ~2,4 ms/nhip */
 #define LCD_TASK_BYTES  4
+
+/* 1 = LCD lap nguoc 180 do: lcd1602.c dao vi tri o va lat tung ky tu.
+ * Mach that lap nguoc -> 1; Proteus -> 0. */
+#ifndef LCD_ROTATE_180
+#ifdef HARDWARE_N20
+#define LCD_ROTATE_180  1
+#else
+#define LCD_ROTATE_180  0
+#endif
+#endif
 
 /* Nut bam: sau khi nha phai du thoi gian nay moi nhan lan nhan tiep theo (chong doi) */
 #define BTN_REARM_MS    40

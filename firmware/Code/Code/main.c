@@ -26,6 +26,7 @@
  */
 #include "config.h"
 #include <avr/io.h>
+#include "mcu_compat.h"
 #include <avr/interrupt.h>
 #include <util/delay.h>
 #include <util/atomic.h>
@@ -110,7 +111,7 @@ static void Key_Init(void)
 	BTN_PORT |=  BTN_MASK;                 /* keo len noi */
 	btn_prev  =  BTN_PIN & BTN_MASK;
 	TCCR0  = (1 << CS02) | (1 << CS00);   /* Timer0 chia 1024, tran moi 16,4 ms */
-	TIMSK |= (1 << TOIE0);
+	TIMSK_T0 |= (1 << TOIE0);
 }
 
 static key_id_t Key_Poll(void)            /* goi moi 10 ms, tra ve su kien nhan */
@@ -246,7 +247,11 @@ static void LCD_Update(int16_t rpm)
 	memset(l1, ' ', 16); l1[16] = 0;
 
 	memcpy(l0, mode == MODE_OPEN ? "OL" : "CL", 2);
+#if LCD_ROTATE_180
+	memcpy(l0 + 3, dir > 0 ? ">>" : "<<", 2);  /* LCD chi co 8 o ky tu tu ve: dung mui ten cho du cho */
+#else
 	memcpy(l0 + 3, dir > 0 ? "FWD" : "REV", 3);
+#endif
 	if (enc_fault) {
 		memcpy(l0 + 8, "ERR ENC", 7);
 	} else if (mode == MODE_CLOSED) {
@@ -258,6 +263,9 @@ static void LCD_Update(int16_t rpm)
 	}
 
 	memcpy(l1, "RPM:", 4);
+#if LCD_ROTATE_180
+	if (!enc_fault)                        /* ERR ENC can them o ky tu tu ve: an so RPM */
+#endif
 	put_num(l1, 4, rpm, 6);
 	memcpy(l1 + 12, state == ST_STOP ? "STOP" : (state == ST_RUN ? " RUN" : " <> "), 4);
 
@@ -334,8 +342,13 @@ int main(void)
 	sei();
 
 	/* Man hinh chao: ho ten + MSSV (de bai yeu cau video co ten + MSSV) */
+#if LCD_ROTATE_180
+	LCD_GotoXY(0, 0); LCD_Print("H SON   20236307");
+	LCD_GotoXY(0, 1); LCD_Print("P TRUNG 20236341");
+#else
 	LCD_GotoXY(0, 0); LCD_Print("H.SON   20236307");
 	LCD_GotoXY(0, 1); LCD_Print("P.TRUNG 20236341");
+#endif
 	LCD_Flush();                           /* ngoai vong dieu khien: gui het 1 lan */
 	UART_SendString("ME4169 DC MOTOR SPEED CONTROL\r\n");
 	UART_SendString("Nguyen Ha Son 20236307 - Nguyen Phuc Trung 20236341\r\n");

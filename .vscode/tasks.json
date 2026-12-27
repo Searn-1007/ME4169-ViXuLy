@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    { "id": "port", "type": "promptString", "description": "Cong COM cua Arduino (ArduinoISP)", "default": "COM5" }
+  ],
+  "options": {
+    "cwd": "${workspaceFolder}/firmware/Code",
+    "env": {
+      "PATH": "C:\\Program Files (x86)\\Atmel\\Studio\\7.0\\toolchain\\avr8\\avr8-gnu-toolchain\\bin;C:\\Program Files (x86)\\Atmel\\Studio\\7.0\\shellutils;C:\\Program Files\\Git\\usr\\bin;${env:PATH}"
+    }
+  },
+  "tasks": [
+    {
+      "label": "1. Doc chip (khong ghi)",
+      "type": "process",
+      "command": "C:\\Program Files (x86)\\Labcenter Electronics\\Proteus 8 Professional\\Tools\\AVRDUDE\\avrdude.exe",
+      "args": ["-c", "stk500v1", "-P", "${input:port}", "-b", "19200", "-p", "m88p", "-n", "-U", "lfuse:r:-:h", "-U", "hfuse:r:-:h", "-U", "efuse:r:-:h"],
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Ghi fuse ATmega88P (1 lan, thach anh 16 MHz)",
+      "type": "process",
+      "command": "C:\\Program Files (x86)\\Labcenter Electronics\\Proteus 8 Professional\\Tools\\AVRDUDE\\avrdude.exe",
+      "args": ["-c", "stk500v1", "-P", "${input:port}", "-b", "19200", "-p", "m88p", "-U", "lfuse:w:0xF7:m", "-U", "hfuse:w:0xDC:m"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build N20 (ATmega88P)",
+      "type": "process",
+      "command": "C:\\Program Files (x86)\\Atmel\\Studio\\7.0\\shellutils\\make.exe",
+      "args": ["n20_88p"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "3. Build + Nap code N20 (ATmega88P)",
+      "type": "process",
+      "command": "C:\\Program Files (x86)\\Labcenter Electronics\\Proteus 8 Professional\\Tools\\AVRDUDE\\avrdude.exe",
+      "args": ["-c", "stk500v1", "-P", "${input:port}", "-b", "19200", "-p", "m88p", "-U", "flash:w:Code/Hardware_N20_88P/Code_N20_88P.hex:i"],
+      "dependsOn": "Build N20 (ATmega88P)",
+      "problemMatcher": []
+    }
+  ]
+}

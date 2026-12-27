@@ -9,6 +9,7 @@
  * LCD_Task chi gui cac o khac nhau, toi da LCD_TASK_BYTES byte moi lan goi.
  */
 #include "config.h"
+#include <avr/pgmspace.h>
 #include <util/delay.h>
 #include <string.h>
 #include "lcd1602.h"
@@ -73,12 +74,111 @@ void LCD_SendChar(char data)
 	hw_pos = POS_NONE;
 }
 
+#if LCD_ROTATE_180
+/* ---------- LCD lap nguoc 180 do ----------
+ * HD44780 khong co lenh xoay. O vat ly p hien o logic 31 - p; moi ky tu duoc thay
+ * bang ky tu ROM trong giong no khi lat nguoc, hoac mot ky tu tu ve (CGRAM, 8 o).
+ * O CGRAM cap phat dong: chi thay ky tu khong con trong want[]. Mot man hinh dung
+ * qua 8 ky tu tu ve thi ky tu thua hien khoang trang. */
+#define SRC(p)      (LCD_CELLS - 1 - (p))
+#define CG_SLOTS    8
+#define CODE_WAIT   0xFF
+
+typedef struct { char ch; uint8_t row[7]; } glyph_t;   /* ve theo chieu xuoi */
+static const glyph_t glyphs[] PROGMEM = {
+	{ '2', { 0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F } },
+	{ '3', { 0x1F, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0E } },
+	{ '4', { 0x02, 0x06, 0x0A, 0x12, 0x1F, 0x02, 0x02 } },
+	{ '7', { 0x1F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08 } },
+	{ 'C', { 0x0E, 0x11, 0x10, 0x10, 0x10, 0x11, 0x0E } },
+	{ 'D', { 0x1C, 0x12, 0x11, 0x11, 0x11, 0x12, 0x1C } },
+	{ 'E', { 0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F } },
+	{ 'G', { 0x0E, 0x11, 0x10, 0x17, 0x11, 0x11, 0x0F } },
+	{ 'L', { 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1F } },
+	{ 'R', { 0x1E, 0x11, 0x11, 0x1E, 0x14, 0x12, 0x11 } },
+	{ 'T', { 0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04 } },
+	{ 'U', { 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E } },
+};
+#define GLYPH_COUNT (sizeof(glyphs) / sizeof(glyphs[0]))
+
+/* Cap "ky tu can hien", "ky tu ROM lat nguoc trong giong no" */
+static const char rom_pairs[] PROGMEM = "1I5S6996MWWMPd<>><";
+
+static char    slot_ch[CG_SLOTS];       /* ky tu dang nam trong tung o CGRAM, 0 = trong */
+static uint8_t ld_glyph = 0;            /* dang nap CGRAM: chi so glyph + 1, 0 = khong nap */
+static uint8_t ld_slot  = 0;
+static uint8_t ld_step  = 0;            /* 0 = gui dia chi CGRAM, 1..8 = hang 0..7 */
+
+/* Gui tiep phan con lai cua ky tu dang nap, trong gioi han budget */
+static void cg_load(uint8_t *budget)
+{
+	while (ld_glyph && *budget) {
+		uint8_t ok;
+		(*budget)--;
+		hw_pos = POS_NONE;
+		if (ld_step == 0) {
+			ok = lcd_byte((uint8_t)(0x40 | (ld_slot << 3)), 0);
+		} else {
+			uint8_t v = 0, i;
+			if (ld_step < 8) {              /* hang 7 de trong; lat ca hang lan cot */
+				uint8_t r = pgm_read_byte(&glyphs[ld_glyph - 1].row[7 - ld_step]);
+				for (i = 0; i < 5; i++) { v = (uint8_t)((v << 1) | (r & 1)); r >>= 1; }
+			}
+			ok = lcd_byte(v, PCF_RS);
+		}
+		if (!ok) { ld_step = 0; return; }   /* loi I2C: nap lai ky tu nay tu dau */
+		if (++ld_step > 8) {
+			slot_ch[ld_slot] = (char)pgm_read_byte(&glyphs[ld_glyph - 1].ch);
+			ld_glyph = 0;
+			ld_step  = 0;
+		}
+	}
+}
+
+/* Ma gui ra LCD cho ky tu c; CODE_WAIT = ky tu tu ve chua nap xong */
+static uint8_t rot_code(char c, uint8_t *budget)
+{
+	uint8_t i, g, s, best = CG_SLOTS;
+
+	for (i = 0; i < sizeof(rom_pairs) - 1; i += 2)
+		if ((char)pgm_read_byte(&rom_pairs[i]) == c) return pgm_read_byte(&rom_pairs[i + 1]);
+	for (g = 0; g < GLYPH_COUNT; g++)
+		if ((char)pgm_read_byte(&glyphs[g].ch) == c) break;
+	if (g == GLYPH_COUNT) return (uint8_t)c;            /* ky tu doi xung */
+	for (s = 0; s < CG_SLOTS; s++)
+		if (slot_ch[s] == c) return s;
+
+	/* Chon o: o trong, roi chu cai khong dung, cuoi cung moi toi chu so khong dung */
+	for (s = 0; s < CG_SLOTS; s++) {
+		if (slot_ch[s] == 0) { best = s; break; }
+		if (memchr(want, slot_ch[s], LCD_CELLS)) continue;
+		if (best == CG_SLOTS || slot_ch[s] > '9') best = s;
+	}
+	if (best == CG_SLOTS) return ' ';
+	if (slot_ch[best])                                  /* o man hinh con dung ky tu cu: ve lai */
+		for (i = 0; i < LCD_CELLS; i++)
+			if (shown[i] == slot_ch[best]) shown[i] = 0;
+	slot_ch[best] = 0;
+	ld_slot  = best;
+	ld_step  = 0;
+	ld_glyph = g + 1;
+	cg_load(budget);
+	return ld_glyph ? CODE_WAIT : best;
+}
+#else
+#define SRC(p)      (p)
+#endif
+
 void LCD_Init(void)
 {
 	memset(want,  ' ', LCD_CELLS);
 	memset(shown, ' ', LCD_CELLS);
 	lcd_err = 0;
 	hw_pos  = POS_NONE;
+#if LCD_ROTATE_180
+	memset(slot_ch, 0, CG_SLOTS);
+	ld_glyph = 0;
+#endif
 
 	TWI_Init();
 	_delay_ms(50);                          /* cho LCD len nguon */
@@ -120,9 +220,19 @@ uint8_t LCD_Task(void)
 	uint8_t i;
 
 	if (!lcd_addr) return 0;
+#if LCD_ROTATE_180
+	cg_load(&budget);
+	if (ld_glyph) return lcd_addr != 0;
+#endif
 	for (i = 0; i < LCD_CELLS; i++) {
 		uint8_t p = scan;
-		if (want[p] != shown[p]) {
+		char    c = want[SRC(p)];
+		if (c != shown[p]) {
+			uint8_t code = (uint8_t)c;
+#if LCD_ROTATE_180
+			code = rot_code(c, &budget);
+			if (code == CODE_WAIT) return lcd_addr != 0;
+#endif
 			if (hw_pos != p) {              /* con tro LCD khong o day: gui lenh dat dia chi */
 				uint8_t a = (p < LCD_COLS) ? p : (uint8_t)(0x40 + p - LCD_COLS);
 				if (!budget) return 1;
@@ -133,8 +243,8 @@ uint8_t LCD_Task(void)
 			}
 			if (!budget) return 1;
 			hw_pos = POS_NONE;
-			if (!lcd_byte((uint8_t)want[p], PCF_RS)) return lcd_addr != 0;
-			shown[p] = want[p];
+			if (!lcd_byte(code, PCF_RS)) return lcd_addr != 0;
+			shown[p] = c;
 			if ((p % LCD_COLS) != LCD_COLS - 1) hw_pos = p + 1;   /* LCD tu tang dia chi */
 			budget--;
 		}

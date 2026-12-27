@@ -5,6 +5,7 @@
  */
 #include "config.h"
 #include <avr/io.h>
+#include "mcu_compat.h"
 #include <avr/interrupt.h>
 #include <stdlib.h>
 #include "UART.h"
@@ -28,7 +29,7 @@ void UART_Init(void)
 	UBRRL = (uint8_t)UBRR_VAL;
 	UCSRA = 0;                                      /* U2X = 0: chia 16 */
 	UCSRB = (1 << RXEN) | (1 << TXEN) | (1 << RXCIE);
-	UCSRC = (1 << URSEL) | (1 << UCSZ1) | (1 << UCSZ0); /* 8N1; URSEL = 1 de ghi UCSRC (UCSRC dung chung dia chi UBRRH) */
+	UCSRC = UCSRC_SELECT | (1 << UCSZ1) | (1 << UCSZ0); /* 8N1; UCSRC_SELECT: xem mcu_compat.h */
 }
 
 void UART_Transmit(char data)
