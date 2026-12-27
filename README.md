@@ -6,6 +6,10 @@ Tác giả: Nguyễn Hà Sơn · Nguyễn Phúc Trung. Bản hiện tại: **Rev
 
 ![PCB 3D](hardware/images/3D_lap_hoan_chinh.png)
 
+![Mạch thật](hardware/images/mach_that.jpg)
+
+*Mạch thật đã lắp, đang chạy vòng kín*
+
 | Khối | Linh kiện |
 |---|---|
 | Vi điều khiển | ATmega8A-AU (TQFP-32), thạch anh 16 MHz |
@@ -23,7 +27,7 @@ hardware/          Thiết kế KiCad 10 (schematic, PCB, thư viện riêng, Ge
   ME4169_Gerber.zip  ← gửi xưởng đặt mạch
   BOM_ME4169.xlsx    ← danh sách linh kiện mua hàng
   REV4_SPEC.md       ← bảng chân MCU, đặc tả Rev 4.0
-  images/            ← schematic PDF, PCB PDF, ảnh 3D
+  images/            ← schematic PDF, PCB PDF, ảnh 3D, ảnh mạch thật
   KiemTra/           ← kết quả ERC/DRC
   CHANGELOG.md       ← lịch sử sửa đổi Rev 3.x → 4.0
 firmware/
