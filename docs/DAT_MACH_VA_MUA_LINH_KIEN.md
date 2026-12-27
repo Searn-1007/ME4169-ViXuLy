@@ -65,7 +65,7 @@ Hàn và đo khối nguồn trước, xác nhận 5 V rồi mới lắp MCU/moto
 
 Không thêm tùy ý tụ RC lớn lên A/B vì có thể mất xung. Có thể hàn tụ gốm 100 nF/50 V trực tiếp giữa hai cực motor chổi than để giảm nhiễu; tụ này nằm ngoài PCB.
 
-Proteus đã chạy với bản Rev 3.x (ATmega8A); mô hình Proteus chưa cập nhật sang Rev 4.0. PCB thật chưa lắp hoặc đo; bộ tệp này là cơ sở đặt mạch theo BOM đã chọn, không phải cam kết chắc chắn chạy ngay lần đầu.
+Mô hình Proteus đã cập nhật sang Rev 4.0. Mạch Rev 4.0 thật đã hàn và chạy với động cơ N20 ngày 27/12/2026 (chip lắp thực tế là ATmega88P/PA, cùng chân với ATmega8A-AU trong BOM; fuse và HEX khác, xem README.md ở gốc repo). Mạch bạn tự lắp vẫn cần kiểm tra từng bước như trên.
 
 ## Tài liệu đối chiếu
 

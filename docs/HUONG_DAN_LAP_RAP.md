@@ -11,7 +11,8 @@ Tác giả: Nguyễn Hà Sơn 20236307 · Nguyễn Phúc Trung 20236341
 |---|---|
 | Đặt làm mạch | `hardware\ME4169_Gerber.zip` |
 | Mua linh kiện | `hardware\BOM_ME4169.csv` (mở bằng Excel) |
-| Code nạp vào chip (mạch thật) | `firmware\Code\Code\Hardware_N20\Code_N20.hex` |
+| Code nạp vào chip ATmega8A (mạch thật) | `firmware\Code\Code\Hardware_N20\Code_N20.hex` |
+| Code nạp vào chip ATmega88P/PA (mạch thật) | `firmware\Code\Code\Hardware_N20_88P\Code_N20_88P.hex` |
 | Mô phỏng | `firmware\Control_Simulation.pdsprj` |
 | Sơ đồ nguyên lý (PDF) | `hardware\images\ME4169_schematic.pdf` |
 | Vẽ đồ thị PID | `tools\plot_pid.py` |
@@ -47,6 +48,8 @@ Tác giả: Nguyễn Hà Sơn 20236307 · Nguyễn Phúc Trung 20236341
 Tải **AVRDUDESS** hoặc avrdude. Nối USBasp với P2 theo thứ tự chân 1→6 (pad vuông = chân 1; tên chân in bên trái header):
 `MOSI – MISO – SCK – RST – 5V – GND`. Cổng UART P1 in `DTR TX RX G 5V`.
 
+> Các lệnh dưới đây dành cho **ATmega8A**. Nếu chip là **ATmega88P/PA** (signature 1E930F, như mạch đã lắp ngày 27/12/2026), dùng fuse 0xF7/0xDC, `-p m88p` và `Code_N20_88P.hex` theo README.md ở gốc repo, mục 4. **Không ghi 0x3F/0xC9 cho ATmega88P.**
+
 **Fuse (chỉ làm 1 lần, đúng giá trị):**
 ```
 avrdude -c usbasp -p m8 -B 10 -U lfuse:w:0x3F:m -U hfuse:w:0xC9:m
@@ -63,10 +66,11 @@ avrdude -c usbasp -p m8 -U flash:w:firmware/Code/Code/Hardware_N20/Code_N20.hex:
 
 Chọn bản 6V–300RPM, tỉ số truyền 50:1, encoder 7 xung/kênh/vòng motor. Mạch cấp motor 5V. Hai dây motor M1/M2 nối J1; encoder VCC/GND/A/B lần lượt nối J2 pad 1/2/3/4. Không suy đoán từ màu dây.
 
-Nạp Hardware_N20/Code_N20.hex (CPR=1400, RPM_MAX=200). Debug/Code.hex dành cho Proteus (CPR=120). Thử vòng hở, kiểm tra một vòng trục ra và dấu RPM trước khi bật PID. Chi tiết linh kiện và đấu công tắc/biến trở ngoài nằm trong DAT_MACH_VA_MUA_LINH_KIEN.md.
+Nạp Hardware_N20/Code_N20.hex (ATmega8A) hoặc Hardware_N20_88P/Code_N20_88P.hex (ATmega88P/PA); cả hai có CPR=1400, RPM_MAX=200. Debug/Code.hex dành cho Proteus (CPR=120). Thử vòng hở, kiểm tra một vòng trục ra và dấu RPM trước khi bật PID. Chi tiết linh kiện và đấu công tắc/biến trở ngoài nằm trong DAT_MACH_VA_MUA_LINH_KIEN.md.
 
 ## 5. Chạy thử
-1. Bật nguồn: **buzzer kêu bíp ngắn** (= chip đã chạy, Q1 + buzzer hàn đúng), LCD hiện tên viết tắt và MSSV trong 2 giây, rồi `CL FWD SP: 0`.
+1. Bật nguồn: **buzzer kêu bíp ngắn** (= chip đã chạy, Q1 + buzzer hàn đúng), LCD hiện tên viết tắt và MSSV trong 2 giây, rồi `CL >> SP: 0` (`>>` thuận, `<<` nghịch; bản Proteus hiện `FWD`/`REV`).
+   Hai bản N20 lật màn hình 180° vì LCD mạch thật lắp ngược; nếu LCD lắp xuôi, đặt `LCD_ROTATE_180` trong `config.h` về 0 rồi build lại.
    Mỗi lần nhấn nút có tiếng bíp; nhấn STOP khi đang dừng → bíp dài và đổi chế độ CL ↔ OL.
    LCD không hiện gì nhưng còi bíp: kiểm tra 4 dây J3 ↔ module (SDA/SCL đảo?), chỉnh biến trở tương phản trên module. Firmware vẫn chạy khi không có LCD.
    Nếu động cơ không quay nhưng LCD báo RUN: đo trên U2 khi chạy — STBY (chân 19) phải ≈ 5 V; PWMA (23, điểm đo TP4 "PWM") có xung; AIN1 (21)/AIN2 (22) một chân 5 V một chân 0 V; VM (24) ≈ 5 V (hoặc 12 V nếu JP1 ở 2-3).
@@ -75,21 +79,21 @@ Nạp Hardware_N20/Code_N20.hex (CPR=1400, RPM_MAX=200). Debug/Code.hex dành ch
    Ghi lại **RPM lớn nhất** ở duty 100 %.
    Lần chạy đầu luôn thử vòng hở trước: chạy FORWARD phải thấy RPM dương. Nếu âm, ngắt nguồn rồi đổi A/B (J2 pad 3/4) hoặc hai dây motor, sau đó mới bật vòng kín.
    Nếu ở vòng kín thấy `ERR ENC` (LCD/UART, còi bíp 1 s, motor tự dừng): ngắt nguồn, đảo hai dây motor (J1) hoặc A/B (J2 pad 3/4), kiểm tra lại dấu RPM ở vòng hở rồi mới START lại.
-3. Mở `firmware\Code\Code\config.h`, sửa `#define RPM_MAX 300` thành **≈ 80 % RPM lớn nhất** vừa đo
-   (JP1 mặc định cấp motor 5 V nên N20 6 V chạy chậm hơn thông số). Build lại (`make n20` hoặc F7 trong Microchip Studio) và nạp lại (`make flash`).
+3. Mở `firmware\Code\Code\config.h`, sửa `RPM_MAX` ở nhánh `HARDWARE_N20` (đang là 200) thành **≈ 80 % RPM lớn nhất** vừa đo
+   (JP1 mặc định cấp motor 5 V nên N20 6 V chạy chậm hơn thông số). Build lại và nạp lại: `make flash` cho ATmega8A; `make n20_88p` rồi avrdude cho ATmega88P/PA.
 4. Chế độ vòng kín: START, vặn VR2 → RPM phải bám theo SP. Thử đảo chiều, STOP.
 
 ## 6. Chỉnh PID và vẽ đồ thị đáp ứng
 Cắm CH340: `TX(mạch) → RX(CH340)`, `RX(mạch) → TX(CH340)`, `GND – GND`, DTR → DTR (để tự reset).
 Xem cổng COM trong Device Manager, rồi trong thư mục `tools`:
 ```
-python plot_pid.py COM5 --sp 200 --kp 500 --ki 3000 --kd 0 --seconds 8
+python plot_pid.py COM5 --sp 200 --kp 500 --ki 8000 --kd 0 --seconds 8
 ```
 Script tự gửi hệ số + START, ghi 8 s, STOP, vẽ `fig\pid_response.png` và in thời gian lên / vọt lố / sai số.
 
 Cách chỉnh (hệ số nhập dạng ×1000):
 1. `KI 0, KD 0`, tăng `KP` (300 → 500 → 1000 …) tới khi đáp ứng nhanh nhưng bắt đầu dao động → lấy ~60 % giá trị đó.
-2. Tăng `KI` (1000 → 3000 → 6000 …) tới khi hết sai số xác lập mà vọt lố < 10 %.
+2. Tăng `KI` (1000 → 3000 → 6000 …; bản N20 hiện mặc định 8000, chỉnh khi không tải) tới khi hết sai số xác lập mà vọt lố < 10 %.
 3. `KD` thường để 0; chỉ thêm nhỏ (10–50) nếu còn dao động.
 4. Ghi hệ số cuối vào `config.h` (`PID_KP`, `PID_KI`, `PID_KD`), build và nạp lại.
 
@@ -116,4 +120,4 @@ Cách chỉnh (hệ số nhập dạng ×1000):
 | Có dùng SPI/I2C không? | SPI để nạp qua ISP (USBasp). I2C (TWI phần cứng, 100 kHz) điều khiển LCD qua PCF8574; mỗi nhịp 10 ms chỉ gửi tối đa 4 byte nên không làm trễ PID. |
 
 ## Cập nhật sau rà soát
-Firmware đã sửa xử lý nhịp Timer, giảm thời gian ghi LCD và nhớ chiều quay yêu cầu. UART SP chỉ nhận 0–RPM_MAX (hiện 300); KP/KI nhận 0–10000, KD nhận 0–100, đều dạng nhân 1000. Lệnh sai trả ERR RANGE. COMPIM dùng 9600 baud. Rev 4.0: firmware giữ ATmega8A, chuyển sang TB6612, LCD I2C, nút đọc trong ngắt Timer0; mô hình Proteus đã nối dây theo Rev 4.0.
+Firmware đã sửa xử lý nhịp Timer, giảm thời gian ghi LCD và nhớ chiều quay yêu cầu. UART SP chỉ nhận 0–RPM_MAX (300 ở bản Proteus, 200 ở bản N20); KP/KI nhận 0–10000, KD nhận 0–100, đều dạng nhân 1000. Lệnh sai trả ERR RANGE. COMPIM dùng 9600 baud. Rev 4.0: firmware giữ ATmega8A, chuyển sang TB6612, LCD I2C, nút đọc trong ngắt Timer0; mô hình Proteus đã nối dây theo Rev 4.0.

@@ -158,3 +158,10 @@ Sau khi dọn: fill lại hai lớp, DRC 0, chưa nối 0, sai khác schematic�
 **Xuất lại:** `Gerber/` + `ME4169_Gerber.zip` (cùng tên file như Rev 3.6), `images/` (schematic PDF/SVG/PNG, PCB PDF, ảnh 3D — `3D_lap_hoan_chinh.png` và `3D_bo_LCD_de_xem_MCU.png` nay không có mô hình LCD vì LCD không còn là footprint), `BOM_ME4169.csv`, `BOM_ME4169_ky_thuat.csv`, `BOM_ME4169.xlsx`, `BOM_ME4169_cap_nhat.xlsx` (`_scripts/rev4/bom.py`). Hình trong báo cáo `BaoCao/` chưa cập nhật.
 
 **Cần kiểm tra trên phần cứng:** khoảng lỗ module LCD thật (75,0 × 31,0 mm, lỗ Ø3) và chiều cao cột ≥ 11 mm để module PCF8574 không chạm C3/L1; hàn TB6612FNG (SSOP 0,65 mm) không chạm chân; JP1 đang nối 1-2 (5 V) trước khi cấp nguồn; chiều D2 đứng, D3, D4, LED1 và tụ hóa theo dấu silk; còi BZ1 đúng loại active 5 V chân 7,6 mm; mô hình 3D terminal J1 nhô nhẹ khỏi mép phải (lỗ bắt dây quay ra ngoài, giống Rev 3.6).
+
+## Lắp và chạy mạch thật Rev 4.0 — 27/12/2026
+
+- Mạch Rev 4.0 đã hàn và chạy với động cơ N20, nguồn pin 12 V. Schematic, PCB, Gerber và BOM không đổi.
+- Chip lắp thực tế có signature 1E930F (ATmega88P/PA), không phải ATmega8A-AU như thiết kế, silkscreen và BOM. Hai chip cùng chân TQFP-32 nên không phải sửa mạch, nhưng cần HEX và fuse riêng (README.md ở gốc repo, mục 4).
+- LCD lắp ngược 180° so với hướng đọc; xử lý bằng firmware (`LCD_ROTATE_180`).
+- Kết quả đã thấy và những điểm chưa kiểm chứng (UART, CPR): README.md ở gốc repo, mục Trạng thái.

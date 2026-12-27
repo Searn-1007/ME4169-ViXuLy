@@ -32,4 +32,4 @@ Linh kiện ngoài PCB: adapter, công tắc KCD1, chiết áp WH148, động c�
 
 Đầu ra: motor chạy/dừng, chỉnh tốc độ và chiều quay; LCD hiển thị tốc độ đặt/đo/trạng thái; còi báo thao tác; UART xuất dữ liệu cho máy tính.
 
-Ảnh 3D trong `hardware/images/` (3d_top, 3d_iso, 3d_bot) lấy từ hình học PCB. LCD không còn là footprint nên không xuất hiện trong ảnh; đây là hình minh họa, chưa phải ảnh mạch đã lắp thật.
+Ảnh 3D trong `hardware/images/` (3d_top, 3d_iso, 3d_bot) lấy từ hình học PCB. LCD không còn là footprint nên không xuất hiện trong ảnh; đây là hình minh họa. Ảnh mạch đã lắp: `hardware/images/mach_that.jpg`.
